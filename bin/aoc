@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+YEAR=2026
+DAY="${1:?usage: bin/aoc <day>}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DIR="$ROOT/$YEAR"
+SOLUTION="$DIR/day_$DAY.py"
+INPUT="$DIR/day_${DAY}_input.txt"
+SAMPLE="$DIR/day_${DAY}_sample.txt"
+
+[[ -e "$SOLUTION" ]] || cp "$DIR/template.py" "$SOLUTION"
+[[ -e "$SAMPLE" ]] || : >"$SAMPLE"
+
+if [[ ! -s "$INPUT" ]]; then
+  SESSION="${AOC_SESSION:-$(security find-generic-password -s aoc-session -w 2>/dev/null || true)}"
+  if [[ -z "$SESSION" ]]; then
+    echo "no session: set AOC_SESSION or run: security add-generic-password -s aoc-session -a \"\$USER\" -w <cookie>" >&2
+    exit 1
+  fi
+  curl -fsS "https://adventofcode.com/$YEAR/day/$DAY/input" \
+    -H "Cookie: session=$SESSION" \
+    -A "github.com/traneric94/aoc bin/aoc" \
+    -o "$INPUT"
+fi
+
+echo "$SOLUTION"
